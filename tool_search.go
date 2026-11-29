@@ -96,6 +96,53 @@ func toolDefinitionFromSupported[T ToolIndexDefinition](item T) (ToolDefinition,
 	}
 }
 
+// NamesByPrefix groups matching names by the longest supplied prefix.
+func (index *ToolIndex) NamesByPrefix(prefixes ...string) map[string][]string {
+	groups := make(map[string][]string, len(prefixes))
+	for _, prefix := range prefixes {
+		groups[prefix] = []string{}
+	}
+	if index == nil {
+		return groups
+	}
+	for _, doc := range index.documents {
+		name := doc.definition.Name
+		best := ""
+		matched := false
+		for _, prefix := range prefixes {
+			if strings.HasPrefix(name, prefix) && (!matched || len(prefix) > len(best)) {
+				best, matched = prefix, true
+			}
+		}
+		if matched {
+			groups[best] = append(groups[best], name)
+		}
+	}
+	for _, names := range groups {
+		slices.Sort(names)
+	}
+	return groups
+}
+
+// FormatToolSignatures lists indexed tools with their required top-level argument names.
+func (index *ToolIndex) FormatToolSignatures() string {
+	if index == nil {
+		return ""
+	}
+	lines := make([]string, 0, len(index.documents))
+	for _, doc := range index.documents {
+		schema, _ := normalizeSchemaValue(doc.definition.InputSchema).(map[string]any)
+		var args []string
+		for name := range requiredSet(schema["required"]) {
+			args = append(args, name)
+		}
+		slices.Sort(args)
+		lines = append(lines, doc.definition.Name+"("+strings.Join(args, ", ")+")")
+	}
+	slices.Sort(lines)
+	return strings.Join(lines, "\n")
+}
+
 func (index *ToolIndex) Query(query string, opts ...ToolSearchOption) []ToolSearchResult {
 	if index == nil {
 		return nil
