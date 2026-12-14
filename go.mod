@@ -3,8 +3,8 @@ module github.com/ralscha/codemode
 go 1.27.4
 
 require (
-	github.com/modelcontextprotocol/go-sdk v1.9.0
-	modernc.org/quickjs v0.27.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
+	modernc.org/quickjs v0.28.0
 )
 
 require (
@@ -22,7 +22,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	modernc.org/libc v1.83.0 // indirect
-	modernc.org/libquickjs v0.15.0 // indirect
+	modernc.org/libquickjs v0.16.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.13.1 // indirect
 )
